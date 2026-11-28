@@ -6,6 +6,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       xcode: latest
+
     scripts:
       - name: Preparar proyecto
         script: |
@@ -15,27 +16,51 @@ workflows:
             [ -f "$archive" ] || continue
             unzip -o "$archive" -d unpacked
           done
+
           PROJECT_FILE="$(find unpacked -type f -name project.pbxproj -print -quit)"
           if [ -z "$PROJECT_FILE" ]; then
             echo "ERROR: No se encontró el proyecto Xcode."
             find unpacked -maxdepth 5 -print
             exit 1
           fi
+
           PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
           echo "Proyecto encontrado: $PROJECT_DIR"
 
       - name: Compilar aplicación
         script: |
           set -e
+
           PROJECT_FILE="$(find unpacked -type f -name project.pbxproj -print -quit)"
-          test -n "$PROJECT_FILE"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: No se encontró project.pbxproj"
+            exit 1
+          fi
+
           PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
+
           xcodebuild -list -project "$PROJECT_DIR"
-          xcodebuild -project "$PROJECT_DIR" -target LetrasCine -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
+
+          xcodebuild \
+            -project "$PROJECT_DIR" \
+            -target LetrasCine \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+          APP_PATH="$(find "$PROJECT_DIR/build" -type d -name LetrasCine.app -print -quit)"
+
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: No se encontró LetrasCine.app"
+            find "$PROJECT_DIR/build" -maxdepth 5 -print
+            exit 1
+          fi
+
           mkdir -p Payload
-          APP_PATH="$PROJECT_DIR/build/Release-iphoneos/LetrasCine.app"
-          test -d "$APP_PATH"
-          cp -R "$APP_PATH" Payload/
-          zip -r LetrasCine-unsigned.ipa Payload
+          cp -R "$APP_PATH" Payload/LetrasCine.app
+
+          /usr/bin/zip -r LetrasCine-unsigned.ipa Payload
+
     artifacts:
       - LetrasCine-unsigned.ipa

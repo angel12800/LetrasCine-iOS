@@ -1,0 +1,22 @@
+
+workflows:
+  ios-unsigned:
+    name: LetrasCine iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Preparar proyecto
+        script: |
+          unzip -o LetrasCine.xcodeproj.zip -d .
+          mkdir -p LetrasCine
+          mv BridgeServer.swift ContentView.swift LetrasCineApp.swift LetrasCine/
+      - name: Compilar aplicación
+        script: |
+          xcodebuild -project LetrasCine.xcodeproj -scheme LetrasCine -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/LetrasCine.app Payload/
+          zip -r LetrasCine-unsigned.ipa Payload
+    artifacts:
+      - LetrasCine-unsigned.ipa

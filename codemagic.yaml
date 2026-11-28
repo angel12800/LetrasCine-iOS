@@ -10,10 +10,10 @@ workflows:
       - name: Preparar proyecto
         script: |
           unzip -o LetrasCine.xcodeproj.zip -d .
-          mkdir -p LetrasCine
-          mv BridgeServer.swift ContentView.swift LetrasCineApp.swift LetrasCine/
+          unzip -o LetrasCine_iOS_Proyecto.zip -d .
       - name: Compilar aplicación
         script: |
+          xcodebuild -list -project LetrasCine.xcodeproj
           xcodebuild -project LetrasCine.xcodeproj -scheme LetrasCine -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/LetrasCine.app Payload/

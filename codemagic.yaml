@@ -23,15 +23,16 @@ workflows:
           PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
           echo "$PROJECT_DIR" > project_path.txt
           echo "Proyecto encontrado: $PROJECT_DIR"
-      - name: Compilar aplicación
+            - name: Compilar aplicación
         script: |
           set -e
           PROJECT_DIR="$(cat project_path.txt)"
+          xcodebuild -list -project "$PROJECT_DIR"
           xcodebuild -project "$PROJECT_DIR" -target LetrasCine -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           APP_PATH="$PROJECT_DIR/build/Release-iphoneos/LetrasCine.app"
-test -d "$APP_PATH"
-cp -R "$APP_PATH" Payload/
+          test -d "$APP_PATH"
+          cp -R "$APP_PATH" Payload/
           zip -r LetrasCine-unsigned.ipa Payload
     artifacts:
       - LetrasCine-unsigned.ipa

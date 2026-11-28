@@ -28,7 +28,7 @@ workflows:
           set -e
           PROJECT_DIR="$(cat project_path.txt)"
           xcodebuild -list -project "$PROJECT_DIR"
-          xcodebuild -project "$PROJECT_DIR" -scheme LetrasCine -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project "$PROJECT_DIR" -target LetrasCine -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/LetrasCine.app Payload/
           zip -r LetrasCine-unsigned.ipa Payload

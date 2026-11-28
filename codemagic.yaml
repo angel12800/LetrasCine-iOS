@@ -9,12 +9,26 @@ workflows:
     scripts:
       - name: Preparar proyecto
         script: |
-          unzip -o LetrasCine.xcodeproj.zip -d .
-          unzip -o LetrasCine_iOS_Proyecto.zip -d .
+          mkdir -p unpacked
+          for archive in ./*.zip; do
+            [ -f "$archive" ] || continue
+            unzip -o "$archive" -d unpacked
+          done
+          PROJECT_FILE="$(find unpacked -type f -name project.pbxproj -print -quit)"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: No se encontró el proyecto Xcode."
+            find unpacked -maxdepth 5 -print
+            exit 1
+          fi
+          PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
+          echo "$PROJECT_DIR" > project_path.txt
+          echo "Proyecto encontrado: $PROJECT_DIR"
       - name: Compilar aplicación
         script: |
-          xcodebuild -list -project LetrasCine.xcodeproj
-          xcodebuild -project LetrasCine.xcodeproj -scheme LetrasCine -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          set -e
+          PROJECT_DIR="$(cat project_path.txt)"
+          xcodebuild -list -project "$PROJECT_DIR"
+          xcodebuild -project "$PROJECT_DIR" -scheme LetrasCine -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/LetrasCine.app Payload/
           zip -r LetrasCine-unsigned.ipa Payload

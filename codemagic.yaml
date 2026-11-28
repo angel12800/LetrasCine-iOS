@@ -22,7 +22,6 @@ workflows:
 
           if [ -z "$PROJECT_FILE" ]; then
             echo "ERROR: No se encontró el proyecto Xcode."
-            find unpacked -maxdepth 5 -print
             exit 1
           fi
 
@@ -35,23 +34,21 @@ workflows:
 
           PROJECT_FILE="$(find unpacked -type f -name project.pbxproj -print -quit)"
           test -n "$PROJECT_FILE"
-
           PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
 
           xcodebuild \
             -project "$PROJECT_DIR" \
-            -scheme LetrasCine \
+            -target LetrasCine \
             -sdk iphoneos \
             -configuration Release \
-            -derivedDataPath "$PWD/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             build
 
-          APP_PATH="$(find "$PWD/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          APP_PATH="$(find unpacked -type d -name LetrasCine.app -print -quit)"
 
           if [ -z "$APP_PATH" ]; then
-            echo "ERROR: No se encontró la aplicación compilada."
-            find "$PWD/DerivedData/Build/Products" -maxdepth 5 -print
+            echo "ERROR: No se encontró LetrasCine.app"
+            find unpacked -maxdepth 8 -print
             exit 1
           fi
 
@@ -59,14 +56,14 @@ workflows:
 
           rm -rf Payload LetrasCine-unsigned.ipa
           mkdir Payload
-          cp -R "$APP_PATH" Payload/
+          cp -R "$APP_PATH" Payload/LetrasCine.app
 
           /usr/bin/zip -qry LetrasCine-unsigned.ipa Payload
 
-          echo "Verificando IPA..."
-          unzip -l LetrasCine-unsigned.ipa | head -40
-          test -s LetrasCine-unsigned.ipa
+          echo "Verificando contenido:"
+          unzip -l LetrasCine-unsigned.ipa | head -50
           ls -lh LetrasCine-unsigned.ipa
+          test -s LetrasCine-unsigned.ipa
 
     artifacts:
       - LetrasCine-unsigned.ipa

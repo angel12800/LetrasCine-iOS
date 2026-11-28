@@ -29,9 +29,9 @@ workflows:
           PROJECT_DIR="$(cat project_path.txt)"
           xcodebuild -project "$PROJECT_DIR" -target LetrasCine -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
-          APP_PATH="$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -path '*/Build/Products/Release-iphoneos/LetrasCine.app' -print -quit)"
-          test -n "$APP_PATH"
-          cp -R "$APP_PATH" Payload/
+          APP_PATH="$PROJECT_DIR/build/Release-iphoneos/LetrasCine.app"
+test -d "$APP_PATH"
+cp -R "$APP_PATH" Payload/
           zip -r LetrasCine-unsigned.ipa Payload
     artifacts:
       - LetrasCine-unsigned.ipa

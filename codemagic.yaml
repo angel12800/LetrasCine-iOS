@@ -19,23 +19,28 @@ workflows:
           done
 
           PROJECT_FILE="$(find unpacked -type f -name project.pbxproj -print -quit)"
+
           if [ -z "$PROJECT_FILE" ]; then
             echo "ERROR: No se encontró el proyecto Xcode."
+            find unpacked -maxdepth 5 -print
             exit 1
           fi
 
           PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
-          echo "Proyecto: $PROJECT_DIR"
+          echo "Proyecto encontrado: $PROJECT_DIR"
 
       - name: Compilar y empaquetar IPA
         script: |
           set -e
 
           PROJECT_FILE="$(find unpacked -type f -name project.pbxproj -print -quit)"
+          test -n "$PROJECT_FILE"
+
           PROJECT_DIR="${PROJECT_FILE%/project.pbxproj}"
 
           xcodebuild \
             -project "$PROJECT_DIR" \
+            -scheme LetrasCine \
             -target LetrasCine \
             -sdk iphoneos \
             -configuration Release \
@@ -51,7 +56,7 @@ workflows:
             exit 1
           fi
 
-          echo "Aplicación: $APP_PATH"
+          echo "Aplicación encontrada: $APP_PATH"
 
           rm -rf Payload LetrasCine-unsigned.ipa
           mkdir Payload
@@ -59,9 +64,8 @@ workflows:
 
           /usr/bin/zip -qry LetrasCine-unsigned.ipa Payload
 
-          echo "Contenido de IPA:"
+          echo "Verificando IPA..."
           unzip -l LetrasCine-unsigned.ipa | head -40
-
           test -s LetrasCine-unsigned.ipa
           ls -lh LetrasCine-unsigned.ipa
 

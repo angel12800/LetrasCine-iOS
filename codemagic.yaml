@@ -41,7 +41,6 @@ workflows:
           xcodebuild \
             -project "$PROJECT_DIR" \
             -scheme LetrasCine \
-            -target LetrasCine \
             -sdk iphoneos \
             -configuration Release \
             -derivedDataPath "$PWD/DerivedData" \
